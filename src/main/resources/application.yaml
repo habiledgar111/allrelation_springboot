@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: realtion
+
+  datasource:
+    url: jdbc:mysql://localhost:3309/relation_db?useSSL=false&serverTimezone=Asia/Jakarta
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.MySQL8Dialect
