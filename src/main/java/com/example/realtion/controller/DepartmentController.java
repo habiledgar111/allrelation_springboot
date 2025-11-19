@@ -49,8 +49,8 @@ public class DepartmentController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Department> getDetailDepartment(@PathVariable Long id){
-        Department department = departmentService.getDetailDepartment(id);
+    public ResponseEntity<?> getDetailDepartment(@PathVariable Long id){
+        DepartmentDTO department = departmentService.getDetailDepartment(id);
         if (department == null){
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
         }

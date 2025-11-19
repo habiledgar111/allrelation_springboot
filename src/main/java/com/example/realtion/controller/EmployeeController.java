@@ -15,6 +15,7 @@ import com.example.realtion.dto.EmployeeDTO;
 import com.example.realtion.dto.RegisterDTO;
 import com.example.realtion.model.Employee;
 import com.example.realtion.service.EmployeeService;
+import com.example.realtion.util.Checker;
 
 import lombok.AllArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -32,8 +33,8 @@ public class EmployeeController {
 
 
     @GetMapping("/{id}")
-    public ResponseEntity<Employee> getEmployeeById(@PathVariable long id) {
-        Employee employee = employeeService.getDetailedEmployee(id);
+    public ResponseEntity<?> getEmployeeById(@PathVariable long id) {
+        EmployeeDTO employee = employeeService.getDetailedEmployeeDTO(id);
         if(employee != null){
             return ResponseEntity.ok(employee);
         }
@@ -74,5 +75,24 @@ public class EmployeeController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Employee Not Found");
         }
         return ResponseEntity.accepted().build();
+    }
+
+    @PutMapping("/{id}/department/{id2}")
+    public ResponseEntity<?> asignEmptoDept(@PathVariable Long id, @PathVariable Long id2){
+        if(id == null||id2 == null){
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Id Employee/Department Not Include");
+        }
+        EmployeeDTO emp = employeeService.asignEmployeetoDepartment(id, id2);
+        if (emp == null) return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        return ResponseEntity.accepted().body(emp);
+    }
+
+    @PutMapping("/{idEmp}/manager/{idMan}")
+    public ResponseEntity<?> assignManager(@PathVariable Long idEmp, @PathVariable Long idMan) {
+        EmployeeDTO emp = employeeService.assignManager(idEmp, idMan);
+        if(Checker.anyNull(emp)){
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Employe or Manager Not Found");
+        }
+        return ResponseEntity.accepted().body(emp);
     }
 }

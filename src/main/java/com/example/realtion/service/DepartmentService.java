@@ -11,7 +11,9 @@ import com.example.realtion.repo.DepartmentRepo;
 import com.example.realtion.util.Updater;
 
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Service
 @AllArgsConstructor
 public class DepartmentService {
@@ -19,7 +21,7 @@ public class DepartmentService {
     private final DepartmentMapper departmentMapper;
 
     public DepartmentDTO createDepartment(DepartmentDTO departmentDTO){
-        Department department = new Department(departmentDTO.getId(),departmentDTO.getName());
+        Department department = Department.builder().name(departmentDTO.getName()).build();
         department = departmentRepo.save(department);
         return departmentMapper.toDto(department);
     }
@@ -28,12 +30,17 @@ public class DepartmentService {
         return departmentMapper.toDto(departmentRepo.findAll());
     }
 
-    public Department getDetailDepartment(Long id){
+    public DepartmentDTO getDetailDepartment(Long id){
+        return departmentMapper.toDto(departmentRepo.findById(id).orElse(null));
+    }
+
+    public Department getDetailDepartmentNoDTO(Long id){
         return departmentRepo.findById(id).orElse(null);
     }
 
     public DepartmentDTO updateDepartment(DepartmentDTO departmentDTO){
-        Department department = departmentRepo.findById(departmentDTO.getId()).orElse(null);
+        log.info("id == {}",departmentDTO.getId());
+        Department department = getDetailDepartmentNoDTO(departmentDTO.getId());
         if(department != null){
             Updater.updateByFieldChecker(departmentDTO, department);
             departmentRepo.save(department);
@@ -43,11 +50,11 @@ public class DepartmentService {
     }
 
     public Boolean deleteDepartment(Long id){
-        Department department = getDetailDepartment(id);
+        DepartmentDTO department = getDetailDepartment(id);
         if (department == null){
             return false;
         }
-        departmentRepo.delete(department);
+        departmentRepo.deleteById(department.getId());
         return true;
     }
 }

@@ -8,8 +8,10 @@ import com.example.realtion.dto.EmployeeDTO;
 import com.example.realtion.dto.RegisterDTO;
 import com.example.realtion.dto.UserDTO;
 import com.example.realtion.dto.mapper.EmployeeMapper;
+import com.example.realtion.model.Department;
 import com.example.realtion.model.Employee;
 import com.example.realtion.repo.EmployeeRepo;
+import com.example.realtion.util.Checker;
 import com.example.realtion.util.Updater;
 
 import lombok.AllArgsConstructor;
@@ -22,6 +24,7 @@ public class EmployeeService {
     private final EmployeeRepo employeeRepo;
     private final EmployeeMapper employeeMapper;
     private final UserService userService;
+    private final DepartmentService departmentService;
 
     public List<EmployeeDTO> getAllEmployee(){
         return employeeMapper.toDto(employeeRepo.findAll());
@@ -29,6 +32,10 @@ public class EmployeeService {
 
     public Employee getDetailedEmployee(Long id){
         return employeeRepo.findById(id).orElse(null);
+    }
+
+    public EmployeeDTO getDetailedEmployeeDTO(Long id){
+        return employeeMapper.toDto(employeeRepo.findById(id).orElse(null));
     }
 
     public EmployeeDTO createEmployee(RegisterDTO registerDTO){
@@ -61,5 +68,25 @@ public class EmployeeService {
         }
         employeeRepo.delete(employee);
         return true;
+    }
+
+    public EmployeeDTO asignEmployeetoDepartment(Long idEmp, Long idDept){
+        Employee emp = getDetailedEmployee(idEmp);
+        Department dept = departmentService.getDetailDepartmentNoDTO(idDept);
+        if(emp == null || dept == null){
+            return null;
+        }
+        emp.setDepartment(dept);
+        return employeeMapper.toDto(employeeRepo.save(emp));
+    }
+
+    public EmployeeDTO assignManager(Long idEmp, Long idMan){
+        Employee emp = getDetailedEmployee(idEmp);
+        Employee man = getDetailedEmployee(idMan);
+        if(Checker.anyNull(emp,man)){
+            return null;
+        }
+        emp.setManager(man);
+        return employeeMapper.toDto(employeeRepo.save(emp));
     }
 }

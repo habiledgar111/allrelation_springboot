@@ -2,9 +2,13 @@ package com.example.realtion.util;
 
 import java.lang.reflect.Field;
 import java.util.Objects;
+import java.util.Set;
 
 public class Updater {
     public static <S,T> void updateByFieldChecker(S request, T target){
+
+        //untuk ignore id dan relation agar tidak diubah.
+        Set<String> ignoredFields = Set.of("id","employees");
         if (request == null || target == null){
             return;
         }
@@ -14,7 +18,7 @@ public class Updater {
             try {
                 Object newValue = requestField.get(request);
 
-                if(newValue != null){
+                if(newValue != null && !ignoredFields.contains(requestField.getName().toLowerCase())){
                     try {
                         Field targetField = target.getClass().getDeclaredField(requestField.getName());
                         targetField.setAccessible(true);

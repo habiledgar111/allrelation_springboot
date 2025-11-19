@@ -17,12 +17,14 @@ import com.example.realtion.service.SkillService;
 import lombok.AllArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 
 
 
 @RestController
 @AllArgsConstructor
+@RequestMapping("/skill")
 public class SkillController {
     private final SkillService skillService;
 
@@ -60,6 +62,7 @@ public class SkillController {
         if (id == null){
             return ResponseEntity.noContent().build();
         }
+        skillDTO.setId(id);
         SkillDTO skill = skillService.updateSkill(skillDTO);
         if(skill == null){
             return ResponseEntity.notFound().build();

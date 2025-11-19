@@ -1,6 +1,5 @@
 package com.example.realtion.service;
 
-import java.rmi.registry.RegistryHandler;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
